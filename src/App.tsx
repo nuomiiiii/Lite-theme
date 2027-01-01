@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import React, { useEffect, useLayoutEffect } from "react"
+import React, { Suspense, lazy, useEffect, useLayoutEffect } from "react"
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom"
 
 import ErrorBoundary from "./components/ErrorBoundary"
@@ -14,9 +14,10 @@ import { InjectContext } from "./lib/inject"
 import { fetchSetting } from "./lib/lite-api"
 import { cn } from "./lib/utils"
 import ErrorPage from "./pages/ErrorPage"
-import NotFound from "./pages/NotFound"
 import Server from "./pages/Server"
-import ServerDetail from "./pages/ServerDetail"
+
+const NotFound = lazy(() => import("./pages/NotFound"))
+const ServerDetail = lazy(() => import("./pages/ServerDetail"))
 
 const MainApp: React.FC = () => {
   const { data: settingData, error } = useQuery({
@@ -88,13 +89,15 @@ const MainApp: React.FC = () => {
             <Loader visible />
           ) : (
             <RouteView>
-              <Routes>
-                <Route path="/" element={<Server />} />
-                <Route path="/server/:id" element={<ServerDetail />} />
-                <Route path="/instance/:id" element={<ServerDetail />} />
-                <Route path="/error" element={<ErrorPage />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <Suspense fallback={<Loader visible />}>
+                <Routes>
+                  <Route path="/" element={<Server />} />
+                  <Route path="/server/:id" element={<ServerDetail />} />
+                  <Route path="/instance/:id" element={<ServerDetail />} />
+                  <Route path="/error" element={<ErrorPage />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
               <Footer />
             </RouteView>
           )}
